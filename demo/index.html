@@ -410,14 +410,17 @@
         .features {
             display: flex;
             justify-content: center;
-            gap: 48px;
+            gap: 40px;
             margin-top: 80px;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding: 0 20px;
         }
 
         .feature {
             text-align: center;
-            max-width: 200px;
+            min-width: 100px;
+            flex-shrink: 0;
         }
 
         .feature-icon {
@@ -486,13 +489,13 @@
             <div class="hero-badge">Open Source</div>
 
             <h1>
-                <span>AI that</span>
-                <span class="accent">knows you</span>
+                <span>Your docs.</span>
+                <span class="accent">Your chatbot.</span>
             </h1>
 
             <p class="tagline">
-                Drop-in intelligent chat powered by your knowledge base.
-                One line of code. Infinite context.
+                Embed an AI assistant that answers from your knowledge base.
+                Built with n8n. Zero backend code.
             </p>
 
             <div class="cta">
