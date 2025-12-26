@@ -1,0 +1,184 @@
+{
+    "name": "Embed AI Chatbot - Knowledge Base Ingestion",
+    "nodes": [
+        {
+            "parameters": {
+                "httpMethod": "POST",
+                "path": "ingest",
+                "options": {
+                    "allowedOrigins": "*"
+                }
+            },
+            "id": "webhook-ingest",
+            "name": "Webhook",
+            "type": "n8n-nodes-base.webhook",
+            "typeVersion": 2,
+            "position": [
+                260,
+                300
+            ],
+            "webhookId": "ingest-webhook"
+        },
+        {
+            "parameters": {
+                "operation": "text",
+                "options": {}
+            },
+            "id": "extract-text",
+            "name": "Extract Document Text",
+            "type": "n8n-nodes-base.extractFromFile",
+            "typeVersion": 1,
+            "position": [
+                480,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "chunkSize": 1000,
+                "chunkOverlap": 200,
+                "options": {}
+            },
+            "id": "text-splitter",
+            "name": "Recursive Character Text Splitter",
+            "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+            "typeVersion": 1,
+            "position": [
+                700,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "mode": "insert",
+                "pineconeIndex": {
+                    "__rl": true,
+                    "mode": "list",
+                    "value": ""
+                }
+            },
+            "id": "pinecone-insert",
+            "name": "Insert into Pinecone",
+            "type": "@n8n/n8n-nodes-langchain.vectorStorePinecone",
+            "typeVersion": 1,
+            "position": [
+                920,
+                300
+            ],
+            "notes": "Replace with your preferred vector store (Supabase, Qdrant, etc.)"
+        },
+        {
+            "parameters": {
+                "model": "text-embedding-3-small"
+            },
+            "id": "openai-embeddings",
+            "name": "OpenAI Embeddings",
+            "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+            "typeVersion": 1,
+            "position": [
+                920,
+                500
+            ]
+        },
+        {
+            "parameters": {
+                "respondWith": "json",
+                "responseBody": "={{ JSON.stringify({ success: true, message: 'Document ingested successfully', chunks: $json.chunks?.length || 0 }) }}",
+                "options": {}
+            },
+            "id": "respond-success",
+            "name": "Respond Success",
+            "type": "n8n-nodes-base.respondToWebhook",
+            "typeVersion": 1,
+            "position": [
+                1140,
+                300
+            ]
+        },
+        {
+            "parameters": {
+                "content": "## Knowledge Base Ingestion Workflow\n\nThis workflow handles document ingestion into the vector store.\n\n### How to use:\n1. Send a POST request to the webhook URL with a file\n2. The workflow will:\n   - Extract text from the document\n   - Split into chunks\n   - Generate embeddings\n   - Store in vector database\n\n### Supported file types:\n- PDF\n- TXT\n- Markdown\n- Word documents",
+                "height": 320,
+                "width": 300
+            },
+            "id": "sticky-note",
+            "name": "Sticky Note",
+            "type": "n8n-nodes-base.stickyNote",
+            "typeVersion": 1,
+            "position": [
+                60,
+                240
+            ]
+        }
+    ],
+    "connections": {
+        "Webhook": {
+            "main": [
+                [
+                    {
+                        "node": "Extract Document Text",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Extract Document Text": {
+            "main": [
+                [
+                    {
+                        "node": "Recursive Character Text Splitter",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Recursive Character Text Splitter": {
+            "main": [
+                [
+                    {
+                        "node": "Insert into Pinecone",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Insert into Pinecone": {
+            "main": [
+                [
+                    {
+                        "node": "Respond Success",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "OpenAI Embeddings": {
+            "ai_embedding": [
+                [
+                    {
+                        "node": "Insert into Pinecone",
+                        "type": "ai_embedding",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "settings": {
+        "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": {
+        "instanceId": "embed-ai-chatbot"
+    },
+    "tags": [
+        {
+            "name": "AI Chatbot",
+            "id": "1"
+        }
+    ]
+}
