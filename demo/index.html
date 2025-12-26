@@ -466,40 +466,6 @@
                 gap: 32px;
             }
         }
-
-        /* Scroll indicator */
-        .scroll-hint {
-            position: fixed;
-            bottom: 32px;
-            left: 50%;
-            transform: translateX(-50%);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 8px;
-            color: rgba(255, 255, 255, 0.3);
-            font-size: 11px;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            animation: bounce 2s ease-in-out infinite;
-        }
-
-        .scroll-hint::after {
-            content: '↓';
-            font-size: 16px;
-        }
-
-        @keyframes bounce {
-
-            0%,
-            100% {
-                transform: translateX(-50%) translateY(0);
-            }
-
-            50% {
-                transform: translateX(-50%) translateY(8px);
-            }
-        }
     </style>
 </head>
 
@@ -581,8 +547,6 @@
             <button>→</button>
         </div>
     </div>
-
-    <div class="scroll-hint">Scroll</div>
 
     <!-- Orion Widget -->
     <script src="../widget/embed.js" data-webhook-url="https://your-n8n-instance.com/webhook/chat"
