@@ -104,10 +104,45 @@ Supported formats:
 |-----------|-------------|---------|
 | `data-webhook-url` | Your n8n webhook URL | *Required* |
 | `data-primary-color` | Theme color (hex) | `#6366f1` |
+| `data-secondary-color` | Bot message background color | `#f1f3f5` |
 | `data-position` | Bubble position (`left` or `right`) | `right` |
 | `data-bot-name` | Name shown in header | `AI Assistant` |
 | `data-welcome-message` | First message from bot | `Hi! How can I help?` |
 | `data-bot-avatar` | Avatar image URL | Emoji fallback |
+| `data-font-family` | Font family (`inherit` to use website's font) | System fonts |
+| `data-border-radius` | Border radius in pixels | `16` |
+| `data-inherit-styles` | Auto-detect website colors & fonts (`true`/`false`) | `false` |
+
+### 🎨 Matching Your Website's Style
+
+To make the chatbot blend seamlessly with your website, use the style inheritance feature:
+
+```html
+<script 
+  src="embed.js"
+  data-webhook-url="YOUR_WEBHOOK_URL"
+  data-inherit-styles="true"
+  data-font-family="inherit">
+</script>
+```
+
+This will automatically:
+- ✅ Detect your website's font family
+- ✅ Try to detect your primary brand color from buttons/links
+- ✅ Match your design language
+
+Or manually specify styles to match your brand:
+
+```html
+<script 
+  src="embed.js"
+  data-webhook-url="YOUR_WEBHOOK_URL"
+  data-primary-color="#your-brand-color"
+  data-secondary-color="#your-bg-color"
+  data-font-family="'Your Font', sans-serif"
+  data-border-radius="8">
+</script>
+```
 
 ---
 

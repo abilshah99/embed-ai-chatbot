@@ -8,43 +8,97 @@
  *   data-primary-color="#6366f1"
  *   data-position="right"
  *   data-welcome-message="Hi! How can I help you today?"
- *   data-bot-name="AI Assistant">
+ *   data-bot-name="AI Assistant"
+ *   data-inherit-styles="true"
+ *   data-font-family="inherit"
+ *   data-border-radius="16"
+ *   data-secondary-color="#f1f3f5">
  * </script>
  */
 
-(function() {
-  'use strict';
+(function () {
+    'use strict';
 
-  // Get configuration from script tag
-  const scriptTag = document.currentScript;
-  const config = {
-    webhookUrl: scriptTag?.getAttribute('data-webhook-url') || '',
-    primaryColor: scriptTag?.getAttribute('data-primary-color') || '#6366f1',
-    position: scriptTag?.getAttribute('data-position') || 'right',
-    welcomeMessage: scriptTag?.getAttribute('data-welcome-message') || 'Hi! 👋 How can I help you today?',
-    botName: scriptTag?.getAttribute('data-bot-name') || 'AI Assistant',
-    botAvatar: scriptTag?.getAttribute('data-bot-avatar') || '',
-  };
+    // Get configuration from script tag
+    const scriptTag = document.currentScript;
 
-  // Validate webhook URL
-  if (!config.webhookUrl) {
-    console.error('Embed AI Chatbot: data-webhook-url is required');
-    return;
-  }
+    // Function to detect website styles
+    function detectWebsiteStyles() {
+        const body = document.body;
+        const computedStyle = window.getComputedStyle(body);
 
-  // Session ID for conversation continuity
-  const sessionId = 'chat_' + Math.random().toString(36).substring(2, 15);
+        // Try to detect primary color from common elements
+        let detectedPrimaryColor = null;
+        const colorSources = ['a', 'button', '.btn', '.primary', '[class*="primary"]'];
+        for (const selector of colorSources) {
+            const el = document.querySelector(selector);
+            if (el) {
+                const style = window.getComputedStyle(el);
+                const bg = style.backgroundColor;
+                const color = style.color;
+                // Use background color if it's not white/transparent, otherwise use text color
+                if (bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && bg !== 'rgb(255, 255, 255)') {
+                    detectedPrimaryColor = bg;
+                    break;
+                }
+                if (color && color !== 'rgb(0, 0, 0)' && color !== 'rgb(255, 255, 255)') {
+                    detectedPrimaryColor = color;
+                    break;
+                }
+            }
+        }
 
-  // Chat state
-  let isOpen = false;
-  let messages = [];
-  let isTyping = false;
+        return {
+            fontFamily: computedStyle.fontFamily || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+            primaryColor: detectedPrimaryColor,
+            borderRadius: computedStyle.getPropertyValue('--border-radius') || null,
+        };
+    }
 
-  // Create styles
-  const styles = `
+    // Check if we should inherit styles
+    const shouldInheritStyles = scriptTag?.getAttribute('data-inherit-styles') === 'true';
+    const websiteStyles = shouldInheritStyles ? detectWebsiteStyles() : {};
+
+    const config = {
+        webhookUrl: scriptTag?.getAttribute('data-webhook-url') || '',
+        // Use website's primary color if inheriting and detected, otherwise use provided or default
+        primaryColor: scriptTag?.getAttribute('data-primary-color') ||
+            (shouldInheritStyles && websiteStyles.primaryColor) ||
+            '#6366f1',
+        secondaryColor: scriptTag?.getAttribute('data-secondary-color') || '#f1f3f5',
+        position: scriptTag?.getAttribute('data-position') || 'right',
+        welcomeMessage: scriptTag?.getAttribute('data-welcome-message') || 'Hi! 👋 How can I help you today?',
+        botName: scriptTag?.getAttribute('data-bot-name') || 'AI Assistant',
+        botAvatar: scriptTag?.getAttribute('data-bot-avatar') || '',
+        // Font family: 'inherit' means use website's font, otherwise use provided or default
+        fontFamily: scriptTag?.getAttribute('data-font-family') === 'inherit'
+            ? websiteStyles.fontFamily
+            : (scriptTag?.getAttribute('data-font-family') || '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, sans-serif'),
+        // Border radius customization
+        borderRadius: scriptTag?.getAttribute('data-border-radius') || '16',
+        // Inherit all available styles
+        inheritStyles: shouldInheritStyles,
+    };
+
+    // Validate webhook URL
+    if (!config.webhookUrl) {
+        console.error('Embed AI Chatbot: data-webhook-url is required');
+        return;
+    }
+
+    // Session ID for conversation continuity
+    const sessionId = 'chat_' + Math.random().toString(36).substring(2, 15);
+
+    // Chat state
+    let isOpen = false;
+    let messages = [];
+    let isTyping = false;
+
+    // Create styles
+    const styles = `
     .eac-widget * {
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      font-family: ${config.fontFamily};
     }
 
     .eac-bubble {
@@ -87,7 +141,7 @@
       width: 380px;
       height: 520px;
       background: #ffffff;
-      border-radius: 16px;
+      border-radius: ${config.borderRadius}px;
       box-shadow: 0 8px 48px rgba(0, 0, 0, 0.15);
       display: flex;
       flex-direction: column;
@@ -149,7 +203,7 @@
     .eac-message {
       max-width: 85%;
       padding: 12px 16px;
-      border-radius: 16px;
+      border-radius: ${config.borderRadius}px;
       font-size: 14px;
       line-height: 1.5;
       animation: eac-fadeIn 0.3s ease;
@@ -167,7 +221,7 @@
     }
 
     .eac-message.bot {
-      background: #f1f3f5;
+      background: ${config.secondaryColor};
       color: #1a1a1a;
       align-self: flex-start;
       border-bottom-left-radius: 4px;
@@ -185,8 +239,8 @@
       align-items: center;
       gap: 4px;
       padding: 12px 16px;
-      background: #f1f3f5;
-      border-radius: 16px;
+      background: ${config.secondaryColor};
+      border-radius: ${config.borderRadius}px;
       border-bottom-left-radius: 4px;
       align-self: flex-start;
       max-width: 60px;
@@ -299,15 +353,15 @@
     }
   `;
 
-  // Inject styles
-  const styleSheet = document.createElement('style');
-  styleSheet.textContent = styles;
-  document.head.appendChild(styleSheet);
+    // Inject styles
+    const styleSheet = document.createElement('style');
+    styleSheet.textContent = styles;
+    document.head.appendChild(styleSheet);
 
-  // Create widget HTML
-  const widget = document.createElement('div');
-  widget.className = 'eac-widget';
-  widget.innerHTML = `
+    // Create widget HTML
+    const widget = document.createElement('div');
+    widget.className = 'eac-widget';
+    widget.innerHTML = `
     <div class="eac-bubble" id="eac-bubble">
       <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
         <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H6l-2 2V4h16v12z"/>
@@ -338,137 +392,137 @@
     </div>
   `;
 
-  document.body.appendChild(widget);
+    document.body.appendChild(widget);
 
-  // Get DOM elements
-  const bubble = document.getElementById('eac-bubble');
-  const window_ = document.getElementById('eac-window');
-  const messagesContainer = document.getElementById('eac-messages');
-  const input = document.getElementById('eac-input');
-  const sendBtn = document.getElementById('eac-send');
+    // Get DOM elements
+    const bubble = document.getElementById('eac-bubble');
+    const window_ = document.getElementById('eac-window');
+    const messagesContainer = document.getElementById('eac-messages');
+    const input = document.getElementById('eac-input');
+    const sendBtn = document.getElementById('eac-send');
 
-  // Add welcome message
-  function addBotMessage(text) {
-    const msgDiv = document.createElement('div');
-    msgDiv.className = 'eac-message bot';
-    msgDiv.textContent = text;
-    messagesContainer.appendChild(msgDiv);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    messages.push({ role: 'assistant', content: text });
-  }
+    // Add welcome message
+    function addBotMessage(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'eac-message bot';
+        msgDiv.textContent = text;
+        messagesContainer.appendChild(msgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        messages.push({ role: 'assistant', content: text });
+    }
 
-  // Add user message
-  function addUserMessage(text) {
-    const msgDiv = document.createElement('div');
-    msgDiv.className = 'eac-message user';
-    msgDiv.textContent = text;
-    messagesContainer.appendChild(msgDiv);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-    messages.push({ role: 'user', content: text });
-  }
+    // Add user message
+    function addUserMessage(text) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = 'eac-message user';
+        msgDiv.textContent = text;
+        messagesContainer.appendChild(msgDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        messages.push({ role: 'user', content: text });
+    }
 
-  // Show typing indicator
-  function showTyping() {
-    isTyping = true;
-    const typingDiv = document.createElement('div');
-    typingDiv.className = 'eac-typing';
-    typingDiv.id = 'eac-typing';
-    typingDiv.innerHTML = `
+    // Show typing indicator
+    function showTyping() {
+        isTyping = true;
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'eac-typing';
+        typingDiv.id = 'eac-typing';
+        typingDiv.innerHTML = `
       <div class="eac-typing-dot"></div>
       <div class="eac-typing-dot"></div>
       <div class="eac-typing-dot"></div>
     `;
-    messagesContainer.appendChild(typingDiv);
-    messagesContainer.scrollTop = messagesContainer.scrollHeight;
-  }
-
-  // Hide typing indicator
-  function hideTyping() {
-    isTyping = false;
-    const typingDiv = document.getElementById('eac-typing');
-    if (typingDiv) {
-      typingDiv.remove();
-    }
-  }
-
-  // Send message to n8n webhook
-  async function sendMessage(text) {
-    if (!text.trim() || isTyping) return;
-
-    addUserMessage(text);
-    input.value = '';
-    showTyping();
-    sendBtn.disabled = true;
-
-    try {
-      const response = await fetch(config.webhookUrl, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          message: text,
-          sessionId: sessionId,
-          history: messages.slice(-10), // Send last 10 messages for context
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-
-      const data = await response.json();
-      hideTyping();
-      
-      // Handle response - adjust based on your n8n workflow output
-      const botResponse = data.response || data.output || data.message || 'Sorry, I could not process your request.';
-      addBotMessage(botResponse);
-    } catch (error) {
-      console.error('Embed AI Chatbot Error:', error);
-      hideTyping();
-      addBotMessage('Sorry, I encountered an error. Please try again.');
-    } finally {
-      sendBtn.disabled = false;
-    }
-  }
-
-  // Toggle chat window
-  function toggleChat() {
-    isOpen = !isOpen;
-    bubble.classList.toggle('open', isOpen);
-    window_.classList.toggle('open', isOpen);
-    
-    if (isOpen && messages.length === 0) {
-      // Add welcome message on first open
-      setTimeout(() => {
-        addBotMessage(config.welcomeMessage);
-      }, 300);
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
     }
 
-    if (isOpen) {
-      setTimeout(() => input.focus(), 300);
+    // Hide typing indicator
+    function hideTyping() {
+        isTyping = false;
+        const typingDiv = document.getElementById('eac-typing');
+        if (typingDiv) {
+            typingDiv.remove();
+        }
     }
-  }
 
-  // Event listeners
-  bubble.addEventListener('click', toggleChat);
-  
-  sendBtn.addEventListener('click', () => {
-    sendMessage(input.value);
-  });
+    // Send message to n8n webhook
+    async function sendMessage(text) {
+        if (!text.trim() || isTyping) return;
 
-  input.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') {
-      sendMessage(input.value);
+        addUserMessage(text);
+        input.value = '';
+        showTyping();
+        sendBtn.disabled = true;
+
+        try {
+            const response = await fetch(config.webhookUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    message: text,
+                    sessionId: sessionId,
+                    history: messages.slice(-10), // Send last 10 messages for context
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('Network response was not ok');
+            }
+
+            const data = await response.json();
+            hideTyping();
+
+            // Handle response - adjust based on your n8n workflow output
+            const botResponse = data.response || data.output || data.message || 'Sorry, I could not process your request.';
+            addBotMessage(botResponse);
+        } catch (error) {
+            console.error('Embed AI Chatbot Error:', error);
+            hideTyping();
+            addBotMessage('Sorry, I encountered an error. Please try again.');
+        } finally {
+            sendBtn.disabled = false;
+        }
     }
-  });
 
-  // Expose API for external control
-  window.EmbedAIChatbot = {
-    open: () => { if (!isOpen) toggleChat(); },
-    close: () => { if (isOpen) toggleChat(); },
-    sendMessage: sendMessage,
-    getMessages: () => [...messages],
-  };
+    // Toggle chat window
+    function toggleChat() {
+        isOpen = !isOpen;
+        bubble.classList.toggle('open', isOpen);
+        window_.classList.toggle('open', isOpen);
+
+        if (isOpen && messages.length === 0) {
+            // Add welcome message on first open
+            setTimeout(() => {
+                addBotMessage(config.welcomeMessage);
+            }, 300);
+        }
+
+        if (isOpen) {
+            setTimeout(() => input.focus(), 300);
+        }
+    }
+
+    // Event listeners
+    bubble.addEventListener('click', toggleChat);
+
+    sendBtn.addEventListener('click', () => {
+        sendMessage(input.value);
+    });
+
+    input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+            sendMessage(input.value);
+        }
+    });
+
+    // Expose API for external control
+    window.EmbedAIChatbot = {
+        open: () => { if (!isOpen) toggleChat(); },
+        close: () => { if (isOpen) toggleChat(); },
+        sendMessage: sendMessage,
+        getMessages: () => [...messages],
+    };
 
 })();

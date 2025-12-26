@@ -1,299 +1,837 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Demo - Embed AI Chatbot</title>
-  <style>
-    :root {
-      --primary: #6366f1;
-      --primary-dark: #4f46e5;
-      --bg: #0f0f1a;
-      --surface: #1a1a2e;
-      --text: #ffffff;
-      --text-muted: #a1a1aa;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexusAI - Intelligent Chat for Any Website</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-light: #a78bfa;
+            --secondary: #06b6d4;
+            --accent: #f472b6;
+            --bg-dark: #030712;
+            --bg-surface: rgba(255, 255, 255, 0.03);
+            --bg-glass: rgba(255, 255, 255, 0.05);
+            --border-glass: rgba(255, 255, 255, 0.1);
+            --text: #ffffff;
+            --text-muted: #9ca3af;
+        }
 
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-    }
+        html {
+            scroll-behavior: smooth;
+        }
 
-    /* Header */
-    header {
-      padding: 20px 40px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
 
-    .logo {
-      font-size: 24px;
-      font-weight: 700;
-      background: linear-gradient(135deg, var(--primary), #a855f7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+        /* Animated background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            overflow: hidden;
+        }
 
-    nav a {
-      color: var(--text-muted);
-      text-decoration: none;
-      margin-left: 32px;
-      font-size: 14px;
-      transition: color 0.2s;
-    }
+        .bg-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background:
+                radial-gradient(ellipse at 20% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 50%),
+                radial-gradient(ellipse at 40% 60%, rgba(244, 114, 182, 0.08) 0%, transparent 40%);
+            animation: gradientShift 20s ease-in-out infinite;
+        }
 
-    nav a:hover {
-      color: var(--text);
-    }
+        @keyframes gradientShift {
 
-    /* Hero Section */
-    .hero {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 60px 20px;
-    }
+            0%,
+            100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
 
-    .badge {
-      background: rgba(99, 102, 241, 0.1);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      padding: 8px 16px;
-      border-radius: 20px;
-      font-size: 14px;
-      color: var(--primary);
-      margin-bottom: 24px;
-    }
+            33% {
+                transform: translate(2%, 2%) rotate(1deg);
+            }
 
-    h1 {
-      font-size: clamp(32px, 5vw, 56px);
-      font-weight: 700;
-      line-height: 1.2;
-      margin-bottom: 20px;
-      max-width: 800px;
-    }
+            66% {
+                transform: translate(-1%, 1%) rotate(-1deg);
+            }
+        }
 
-    h1 span {
-      background: linear-gradient(135deg, var(--primary), #a855f7);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
+        /* Noise texture overlay */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: -1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+        }
 
-    .subtitle {
-      font-size: 18px;
-      color: var(--text-muted);
-      max-width: 600px;
-      line-height: 1.6;
-      margin-bottom: 40px;
-    }
+        /* Header */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+            background: rgba(3, 7, 18, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-glass);
+        }
 
-    .cta-buttons {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
+        .logo {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
 
-    .btn {
-      padding: 14px 28px;
-      border-radius: 8px;
-      font-size: 16px;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-      color: white;
-      border: none;
-    }
+        .logo span {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
 
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(99, 102, 241, 0.3);
-    }
+        nav {
+            display: flex;
+            gap: 8px;
+        }
 
-    .btn-secondary {
-      background: transparent;
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-    }
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            padding: 10px 18px;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
 
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.05);
-    }
+        nav a:hover {
+            color: var(--text);
+            background: var(--bg-glass);
+        }
 
-    /* Features */
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 24px;
-      padding: 60px 40px;
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+        .btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
 
-    .feature-card {
-      background: var(--surface);
-      padding: 32px;
-      border-radius: 16px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            box-shadow: 0 4px 24px rgba(139, 92, 246, 0.3);
+        }
 
-    .feature-icon {
-      font-size: 32px;
-      margin-bottom: 16px;
-    }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 32px rgba(139, 92, 246, 0.4);
+        }
 
-    .feature-card h3 {
-      font-size: 18px;
-      margin-bottom: 8px;
-    }
+        .btn-glass {
+            background: var(--bg-glass);
+            color: var(--text);
+            border: 1px solid var(--border-glass);
+            backdrop-filter: blur(10px);
+        }
 
-    .feature-card p {
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.6;
-    }
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
 
-    /* Footer */
-    footer {
-      text-align: center;
-      padding: 32px;
-      color: var(--text-muted);
-      font-size: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-    }
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 24px 80px;
+            position: relative;
+        }
 
-    footer a {
-      color: var(--primary);
-      text-decoration: none;
-    }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            padding: 8px 16px;
+            border-radius: 100px;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 28px;
+            backdrop-filter: blur(10px);
+        }
 
-    /* Info box */
-    .info-box {
-      background: rgba(99, 102, 241, 0.1);
-      border: 1px solid rgba(99, 102, 241, 0.3);
-      padding: 20px 24px;
-      border-radius: 12px;
-      margin: 40px auto;
-      max-width: 600px;
-      text-align: left;
-    }
+        .badge-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
 
-    .info-box h4 {
-      color: var(--primary);
-      margin-bottom: 8px;
-    }
+        @keyframes pulse {
 
-    .info-box p {
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
 
-    .info-box code {
-      background: rgba(0, 0, 0, 0.3);
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 13px;
-    }
-  </style>
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+        }
+
+        h1 {
+            font-size: clamp(42px, 8vw, 80px);
+            font-weight: 800;
+            line-height: 1.1;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            max-width: 900px;
+        }
+
+        h1 .gradient-text {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary), var(--accent));
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-size: 200% 200%;
+            animation: gradientText 8s ease-in-out infinite;
+        }
+
+        @keyframes gradientText {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .subtitle {
+            font-size: clamp(16px, 2vw, 20px);
+            color: var(--text-muted);
+            max-width: 600px;
+            line-height: 1.7;
+            margin-bottom: 48px;
+        }
+
+        .cta-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* Glow orbs */
+        .hero-glow {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .hero-glow-1 {
+            width: 500px;
+            height: 500px;
+            background: var(--primary);
+            top: 20%;
+            left: 10%;
+            opacity: 0.2;
+        }
+
+        .hero-glow-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--secondary);
+            bottom: 20%;
+            right: 10%;
+            opacity: 0.15;
+        }
+
+        /* Demo Preview */
+        .demo-preview {
+            margin-top: 80px;
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .demo-window {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+        }
+
+        .demo-header {
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .demo-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #374151;
+        }
+
+        .demo-dot.red {
+            background: #ef4444;
+        }
+
+        .demo-dot.yellow {
+            background: #eab308;
+        }
+
+        .demo-dot.green {
+            background: #22c55e;
+        }
+
+        .demo-content {
+            padding: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 300px;
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .demo-chat-preview {
+            width: 320px;
+            background: #1f2937;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .demo-chat-header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .demo-chat-avatar {
+            width: 40px;
+            height: 40px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .demo-chat-info {
+            color: white;
+        }
+
+        .demo-chat-info h4 {
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        .demo-chat-info span {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .demo-chat-messages {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .demo-msg {
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 14px;
+            max-width: 85%;
+            animation: msgFade 0.5s ease;
+        }
+
+        @keyframes msgFade {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .demo-msg.bot {
+            background: #374151;
+            color: white;
+            border-bottom-left-radius: 4px;
+            align-self: flex-start;
+        }
+
+        .demo-msg.user {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            align-self: flex-end;
+        }
+
+        /* Features Section */
+        .features {
+            padding: 120px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 64px;
+        }
+
+        .section-header h2 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+        }
+
+        .feature-card {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            border-radius: 20px;
+            padding: 32px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(139, 92, 246, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .feature-card:hover::before {
+            opacity: 1;
+        }
+
+        .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.2), rgba(6, 182, 212, 0.2));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Code Section */
+        .code-section {
+            padding: 80px 40px;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .code-block {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .code-header {
+            padding: 12px 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .code-header span {
+            color: var(--text-muted);
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .code-copy {
+            background: var(--bg-glass);
+            border: 1px solid var(--border-glass);
+            color: var(--text);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .code-copy:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .code-content {
+            padding: 24px;
+            overflow-x: auto;
+        }
+
+        .code-content pre {
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            font-size: 14px;
+            line-height: 1.8;
+            color: #e5e7eb;
+        }
+
+        .code-content .tag {
+            color: #f472b6;
+        }
+
+        .code-content .attr {
+            color: #a78bfa;
+        }
+
+        .code-content .string {
+            color: #34d399;
+        }
+
+        .code-content .comment {
+            color: #6b7280;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 60px 24px;
+            border-top: 1px solid var(--border-glass);
+        }
+
+        footer p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer a {
+            color: var(--primary-light);
+            text-decoration: none;
+        }
+
+        footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header {
+                padding: 16px 20px;
+            }
+
+            nav {
+                display: none;
+            }
+
+            .features {
+                padding: 80px 20px;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .code-section {
+                padding: 40px 20px;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <header>
-    <div class="logo">Embed AI Chatbot</div>
-    <nav>
-      <a href="#">Features</a>
-      <a href="#">Documentation</a>
-      <a href="https://github.com/YOUR_USERNAME/embed-ai-chatbot" target="_blank">GitHub</a>
-    </nav>
-  </header>
+    <div class="bg-gradient"></div>
+    <div class="noise"></div>
 
-  <main class="hero">
-    <div class="badge">🚀 Demo Page</div>
-    <h1>Add an <span>AI Chatbot</span> to your website in minutes</h1>
-    <p class="subtitle">
-      This demo page shows the Embed AI Chatbot widget in action. 
-      Click the chat bubble in the bottom-right corner to try it out!
-    </p>
-    <div class="cta-buttons">
-      <a href="https://github.com/YOUR_USERNAME/embed-ai-chatbot" class="btn btn-primary">View on GitHub</a>
-      <a href="#setup" class="btn btn-secondary">Quick Setup Guide</a>
-    </div>
+    <header>
+        <div class="logo">
+            <div class="logo-icon">⚡</div>
+            <span>NexusAI</span>
+        </div>
+        <nav>
+            <a href="#features">Features</a>
+            <a href="#code">Quick Start</a>
+            <a href="https://github.com/YOUR_USERNAME/nexus-ai-chat" target="_blank">GitHub</a>
+        </nav>
+        <a href="https://github.com/YOUR_USERNAME/nexus-ai-chat" class="btn btn-primary" target="_blank">
+            ⭐ Star on GitHub
+        </a>
+    </header>
 
-    <div class="info-box">
-      <h4>⚡ Try the chatbot!</h4>
-      <p>
-        Click the chat bubble in the bottom-right corner of this page. 
-        <br><br>
-        <strong>Note:</strong> This demo uses a placeholder webhook URL. To make it work, 
-        replace <code>data-webhook-url</code> with your n8n webhook URL.
-      </p>
-    </div>
-  </main>
+    <main>
+        <section class="hero">
+            <div class="hero-glow hero-glow-1"></div>
+            <div class="hero-glow hero-glow-2"></div>
 
-  <section class="features">
-    <div class="feature-card">
-      <div class="feature-icon">🔌</div>
-      <h3>Easy Embed</h3>
-      <p>Add to any website with a single script tag. No complex setup required.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">🧠</div>
-      <h3>Knowledge Base</h3>
-      <p>Upload your documents and the AI will answer questions based on your content.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">🔧</div>
-      <h3>n8n Powered</h3>
-      <p>Visual workflow automation. Easy to customize and extend with new tools.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">🎨</div>
-      <h3>Customizable</h3>
-      <p>Change colors, position, welcome message, and more to match your brand.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">📱</div>
-      <h3>Mobile Friendly</h3>
-      <p>Responsive design that works great on all devices.</p>
-    </div>
-    <div class="feature-card">
-      <div class="feature-icon">🔒</div>
-      <h3>Self-Hosted</h3>
-      <p>Host on your own infrastructure. Full control over your data.</p>
-    </div>
-  </section>
+            <div class="badge">
+                <span class="badge-dot"></span>
+                Open Source • Powered by n8n
+            </div>
 
-  <footer>
-    Made with ❤️ | <a href="https://github.com/YOUR_USERNAME/embed-ai-chatbot">View Source on GitHub</a>
-  </footer>
+            <h1>
+                Chat that <span class="gradient-text">understands</span><br>
+                your business
+            </h1>
 
-  <!-- Embed AI Chatbot Widget -->
-  <script 
-    src="../widget/embed.js"
-    data-webhook-url="https://your-n8n-instance.com/webhook/chat"
-    data-primary-color="#6366f1"
-    data-position="right"
-    data-welcome-message="Hi! 👋 I'm an AI assistant. Ask me anything about this project!"
-    data-bot-name="Demo Bot">
-  </script>
+            <p class="subtitle">
+                Drop-in AI assistant powered by your knowledge base.
+                One script tag. Infinite possibilities. Built with n8n workflows.
+            </p>
+
+            <div class="cta-buttons">
+                <a href="#code" class="btn btn-primary">
+                    🚀 Get Started
+                </a>
+                <a href="https://github.com/YOUR_USERNAME/nexus-ai-chat" class="btn btn-glass" target="_blank">
+                    View Documentation →
+                </a>
+            </div>
+
+            <div class="demo-preview">
+                <div class="demo-window">
+                    <div class="demo-header">
+                        <div class="demo-dot red"></div>
+                        <div class="demo-dot yellow"></div>
+                        <div class="demo-dot green"></div>
+                    </div>
+                    <div class="demo-content">
+                        <div class="demo-chat-preview">
+                            <div class="demo-chat-header">
+                                <div class="demo-chat-avatar">🤖</div>
+                                <div class="demo-chat-info">
+                                    <h4>NexusAI Assistant</h4>
+                                    <span>Powered by AI</span>
+                                </div>
+                            </div>
+                            <div class="demo-chat-messages">
+                                <div class="demo-msg bot">Hi! 👋 How can I help you today?</div>
+                                <div class="demo-msg user">What are your pricing plans?</div>
+                                <div class="demo-msg bot">We offer three plans: Starter ($29/mo), Pro ($79/mo), and
+                                    Enterprise (custom). Each includes AI-powered features!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="features" id="features">
+            <div class="section-header">
+                <h2>Everything you need</h2>
+                <p>Production-ready features to ship intelligent chat experiences fast</p>
+            </div>
+
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔌</div>
+                    <h3>One-Line Integration</h3>
+                    <p>Add to any website with a single script tag. No complex setup, no build tools, just copy and
+                        paste.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🧠</div>
+                    <h3>Knowledge Base RAG</h3>
+                    <p>Upload your docs, PDFs, or FAQs. The AI answers questions using your actual business content.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔧</div>
+                    <h3>Visual Workflows</h3>
+                    <p>Built on n8n for easy customization. No code required to modify behavior and add integrations.
+                    </p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>Auto-Style Matching</h3>
+                    <p>Inherits your website's fonts and colors automatically. Seamless brand integration out of the
+                        box.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>Extensible Tools</h3>
+                    <p>Add Google Calendar, Slack, email, CRM, and 400+ other integrations through n8n.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>Self-Hosted Privacy</h3>
+                    <p>Full control over your data. Host on your own infrastructure with no external dependencies.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="code-section" id="code">
+            <div class="section-header">
+                <h2>Add to your site in seconds</h2>
+                <p>Just paste this into your HTML</p>
+            </div>
+
+            <div class="code-block">
+                <div class="code-header">
+                    <span>HTML</span>
+                    <button class="code-copy" onclick="copyCode()">Copy</button>
+                </div>
+                <div class="code-content">
+                    <pre><span class="comment">&lt;!-- Add before closing &lt;/body&gt; tag --&gt;</span>
+<span class="tag">&lt;script</span>
+  <span class="attr">src</span>=<span class="string">"https://cdn.example.com/nexus-ai.js"</span>
+  <span class="attr">data-webhook-url</span>=<span class="string">"YOUR_N8N_WEBHOOK_URL"</span>
+  <span class="attr">data-primary-color</span>=<span class="string">"#8b5cf6"</span>
+  <span class="attr">data-bot-name</span>=<span class="string">"AI Assistant"</span>
+  <span class="attr">data-inherit-styles</span>=<span class="string">"true"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/script&gt;</span></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>
+            Built with ❤️ by the open source community<br>
+            <a href="https://github.com/YOUR_USERNAME/nexus-ai-chat">View on GitHub</a> •
+            <a href="./docs/setup-n8n.md">Documentation</a>
+        </p>
+    </footer>
+
+    <!-- NexusAI Widget -->
+    <script src="../widget/embed.js" data-webhook-url="https://your-n8n-instance.com/webhook/chat"
+        data-primary-color="#8b5cf6" data-position="right"
+        data-welcome-message="Hi! 👋 I'm NexusAI. Ask me anything about this project!" data-bot-name="NexusAI"
+        data-border-radius="16" data-font-family="'Inter', sans-serif">
+        </script>
+
+    <script>
+        function copyCode() {
+            const code = `<script
+  src="https://cdn.example.com/nexus-ai.js"
+  data-webhook-url="YOUR_N8N_WEBHOOK_URL"
+  data-primary-color="#8b5cf6"
+  data-bot-name="AI Assistant"
+  data-inherit-styles="true">
+<\/script>`;
+            navigator.clipboard.writeText(code);
+            document.querySelector('.code-copy').textContent = 'Copied!';
+            setTimeout(() => {
+                document.querySelector('.code-copy').textContent = 'Copy';
+            }, 2000);
+        }
+    </script>
 </body>
+
 </html>
